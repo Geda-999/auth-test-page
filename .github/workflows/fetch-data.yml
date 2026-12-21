@@ -2,11 +2,11 @@ name: Fetch Data
 
 on:
   schedule:
-    - cron: '0 */12 * * *'   # 每小时自动运行一次
-  workflow_dispatch:    # 允许在 GitHub 页面手动触发
+    - cron: '0 */12 * * *'   # 每12小时自动运行一次
+  workflow_dispatch:         # 允许在 GitHub 页面手动触发
 
 permissions:
-  contents: write       # 允许 workflow 提交更改
+  contents: write            # 允许 workflow 提交更改
 
 jobs:
   fetch:
@@ -18,8 +18,10 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch content from API
+        env:
+          API_URL: ${{ secrets.API_URL }}
         run: |
-          curl -sL "https://text-ups.ashunaa.dpdns.org/api/texts/133a9964-a959-4bb3-bdab-f288622d94b7/3/f09fcb92" > data.txt
+          curl -sL "$API_URL" > data.txt
 
       - name: Commit and push changes
         run: |
