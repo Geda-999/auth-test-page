@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write            # 允许 workflow 提交更改
+  actions: write
 
 jobs:
   fetch:
@@ -16,6 +17,24 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      # ==========================================
+      # 1.5. 清理旧的工作流运行记录，仅保留最近 1 条
+      # ==========================================
+      - name: 🧹 清理旧的工作流运行记录
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh run list --workflow="${{ github.workflow }}" --limit=100 --json databaseId --jq '.[].databaseId')
+          count=0
+          for run_id in $runs; do
+            count=$((count + 1))
+            if [ $count -gt 1 ]; then
+              echo "删除运行记录: $run_id"
+              gh run delete $run_id || true
+            fi
+          done
 
       - name: Fetch content from API
         env:
