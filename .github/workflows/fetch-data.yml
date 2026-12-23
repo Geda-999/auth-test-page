@@ -2,7 +2,7 @@ name: Fetch Data
 
 on:
   schedule:
-    - cron: '0 */12 * * *'   # 每12小时自动运行一次
+    - cron: '0 */6 * * *'   # 每6小时自动运行一次
   workflow_dispatch:         # 允许在 GitHub 页面手动触发
 
 permissions:
@@ -20,13 +20,19 @@ jobs:
       - name: Fetch content from API
         env:
           API_URL: ${{ secrets.API_URL }}
+          API_URL_FAST: ${{ secrets.API_URL_FAST }}
+          API_URL_V4: ${{ secrets.API_URL_V4 }}
+          API_URL_V6: ${{ secrets.API_URL_V6 }}
         run: |
           curl -sL "$API_URL" > data.txt
+          curl -sL "$API_URL_FAST" > fast.txt
+          curl -sL "$API_URL_V4" > v4.txt
+          curl -sL "$API_URL_V6" > v6.txt
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.txt
-          git commit -m "Update data.txt" || echo "No changes to commit"
+          git add .
+          git commit -m "..."
           git push
